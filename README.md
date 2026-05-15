@@ -115,6 +115,8 @@ claude ~/cortextos
 
 If you joined via the Skool community and want the two reference personas (Maintenance Director + Leasing Coordinator) running in 30 minutes, follow [SKOOL-INSTALL.md](./SKOOL-INSTALL.md) instead of the install script above. It's a linear happy-path guide with all credentials pre-listed.
 
+The install path uses `gh repo fork --clone --remote` rather than a plain `git clone` — every operator gets their own GitHub fork so we can ship updates to you AND you can push improvements back. Two-way collaboration is the default, not an extra step. See SKOOL-INSTALL.md's "How updates and improvements flow" section for the loop in plain talk.
+
 More setup details in [CONTRIBUTING.md](./CONTRIBUTING.md) and the environment variable reference in [README.envs.md](./README.envs.md).
 
 ---

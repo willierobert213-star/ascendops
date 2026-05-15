@@ -13,6 +13,7 @@
 **Time:** 30 minutes if you have the accounts below, 60–90 minutes if you need to create them.
 
 **Accounts (create these first):**
+- [ ] **GitHub account** (free tier is fine) — install creates your own fork of AscendOps so you can pull updates from us AND push improvements back. See the "How updates and improvements flow" section at the end of this guide for the why.
 - [ ] **Anthropic Claude account** — you'll need either an OAuth-logged-in `claude` CLI on the host OR an `ANTHROPIC_API_KEY` from [console.anthropic.com](https://console.anthropic.com). OAuth is easier.
 - [ ] **Telegram account** with the @BotFather bot accessible. You'll create three bots: one per agent (Maintenance Director, Leasing Coordinator) and one "activity channel" bot that posts agent events into a separate Telegram channel.
 - [ ] **(Optional but recommended) Google account** for Gemini API key — powers the knowledge base. Free tier works for light use.
@@ -22,22 +23,28 @@
 - [ ] Node.js 20 or newer (`node --version` should report v20.x+)
 - [ ] `jq` installed (`brew install jq` on macOS, `apt install jq` on Linux)
 - [ ] `git` installed
+- [ ] `gh` CLI (GitHub's command-line tool) installed — `brew install gh` on macOS. Linux/Windows install steps at [cli.github.com](https://cli.github.com).
+- [ ] `gh auth login` completed — runs a quick browser-based OAuth (about 2 min). Required so the fork-clone step in Step 1 can create your fork without prompting for a password.
 - [ ] Terminal you're comfortable in
 
 If any of those is missing, install it now. The guide assumes they exist.
 
 ---
 
-## Step 1 — Clone the repo and install
+## Step 1 — Fork and clone the repo
 
 ```bash
-git clone https://github.com/noogalabs/ascendops.git
+gh repo fork noogalabs/ascendops --clone --remote
 cd ascendops
 npm install
 npm run build
 ```
 
-`npm install` pulls dependencies (no AscendOps-side network calls beyond npm). `npm run build` compiles TypeScript to `dist/`. You should see `Build success in <ms>` at the end.
+What each piece does in plain talk:
+- `gh repo fork noogalabs/ascendops` creates `github.com/<your-username>/ascendops` on your GitHub account — your own copy of the repo that you control.
+- `--clone` immediately clones that fork to your local machine into an `ascendops/` directory.
+- `--remote` sets up two git remotes for you: `origin` points at your fork, and `upstream` points back at `noogalabs/ascendops`. That's how you pull our updates and push your own improvements (see "How updates and improvements flow" at the end of this guide).
+- `npm install` pulls dependencies (no AscendOps-side network calls beyond npm). `npm run build` compiles TypeScript to `dist/`. You should see `Build success in <ms>` at the end.
 
 **Verify the CLI works:**
 
@@ -46,6 +53,14 @@ node dist/cli.js --version
 ```
 
 You should see a version string. If you want a shorter command, you can `npm link` to put `cortextos` on your PATH, but we'll keep using `node dist/cli.js` in this guide so the steps work regardless.
+
+**Verify the fork remote was set up:**
+
+```bash
+git remote -v
+```
+
+You should see two remotes — `origin` pointing at `github.com/<your-username>/ascendops.git` and `upstream` pointing at `github.com/noogalabs/ascendops.git`. If `upstream` is missing, run `git remote add upstream https://github.com/noogalabs/ascendops.git` to add it manually.
 
 ---
 
@@ -325,6 +340,42 @@ For full Tirith setup details, policy authoring, and platform-specific install n
 
 ---
 
+## How updates and improvements flow
+
+AscendOps is a collaborative project, and you installed via fork on purpose. That gives you two things you don't get with a plain `git clone`:
+
+1. You can pull our updates as we ship them.
+2. You can push your own improvements back so every other operator benefits.
+
+The loop in plain talk:
+
+- **We ship a fix or feature** to `noogalabs/ascendops` main.
+- **You pull it** into your local clone:
+  ```bash
+  git pull upstream main
+  npm install && npm run build  # only if package.json or src/ changed
+  ```
+- **You build or tweak something on your end** — a custom skill, a new persona variant, a small bug fix, an integration with PM software we don't yet support, anything. You work on a branch:
+  ```bash
+  git checkout -b feat/my-improvement
+  # ... make your changes ...
+  git add . && git commit -m "feat: short description"
+  git push origin feat/my-improvement
+  ```
+- **You send your work back to us** via a pull request:
+  ```bash
+  gh pr create --repo noogalabs/ascendops --base main --head <your-username>:feat/my-improvement
+  ```
+- **We review and merge** if it fits. Once merged, every other operator picks it up the next time they `git pull upstream main`.
+
+### Why this matters
+
+The persona templates, the PM software integrations, the skill scaffolding — most of what makes AscendOps work was built by operators with real businesses solving real problems. AscendOps gets better as you do. The fork model is what lets your custom skills, agent variants, and software integrations land in the main repo so every operator inherits them.
+
+You don't have to contribute anything. But if you ever build a vendor-management skill, a tenant-comms template, an AppFolio adapter, or any other piece that would help the next operator, the fork model means you can ship it back in 60 seconds with the commands above.
+
+---
+
 ## Troubleshooting quick reference
 
 | Symptom | Likely cause | Fix |
@@ -336,6 +387,8 @@ For full Tirith setup details, policy authoring, and platform-specific install n
 | `Module not found` on first run | `npm run build` wasn't run | Run `npm run build`, then retry |
 | Activity channel silent | `ACTIVITY_BOT_TOKEN` / `ACTIVITY_CHAT_ID` missing | Add to `orgs/<org>/activity-channel.env` (NOT `secrets.env` — runtime reads a separate file) and restart the agent |
 | `add-agent` says "Created minimal agent files" instead of "Copied template files" | Template directory not on disk | Run the Step 3 precondition `ls templates/agent-...` check; `git pull origin main` if missing |
+| `gh repo fork` fails with auth error | `gh auth login` not completed | Run `gh auth login` (browser flow, ~2 min), then re-run the fork command |
+| `git pull upstream main` fails with "couldn't find remote" | `--remote` flag was missed on the original fork-clone | `git remote add upstream https://github.com/noogalabs/ascendops.git` to add it now |
 
 For anything else: check `~/.cortextos/default/logs/<agent>/stderr.log` and `cortextos bus read-all-heartbeats`. If you're stuck, the Skool community is the right place to ask.
 
