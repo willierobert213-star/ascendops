@@ -554,7 +554,7 @@ if (existsSync(INSTALL_DIR)) {
     log('Configuring git remotes...');
     try {
       run('git remote rename origin upstream', { cwd: INSTALL_DIR });
-      ok('"upstream" remote configured (tracks canonical ascendops)');
+      ok('"upstream" remote configured (tracks canonical AscendOps)');
     } catch {
       warn('Could not configure upstream remote — run manually: git remote rename origin upstream');
     }

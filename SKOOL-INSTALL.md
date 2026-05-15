@@ -73,11 +73,17 @@ For bash/fish and the full Tirith reference, see [github.com/sheeki03/tirith](ht
 
 ### How updates and improvements flow
 
-When `gh` is authed at install time, AscendOps installs as a fork by default. That means:
+What this looks like depends on which install path you took. Quick check first:
 
-- **We ship a fix or feature** to `noogalabs/ascendops` main.
-- **You pull it** via `git pull upstream main` in `~/ascendops/`. The installer's auto-update path also does this when re-run.
-- **You build or tweak something on your end** — a custom skill, persona variant, integration with PM software we don't yet support. Work on a branch on your fork:
+```bash
+cd ~/ascendops
+git remote -v
+```
+
+**If you see both an `origin` (your fork) and an `upstream` (noogalabs/ascendops):** the installer detected an authed `gh` CLI and forked for you. You're set up for two-way flow:
+
+- **We ship to `noogalabs/ascendops` main.** You pull via `git pull upstream main` in `~/ascendops/`. The installer's auto-update path also does this when re-run.
+- **You build or tweak something locally.** Branch off, commit, push to your fork:
   ```bash
   git checkout -b feat/my-improvement
   # edits...
@@ -85,6 +91,16 @@ When `gh` is authed at install time, AscendOps installs as a fork by default. Th
   gh pr create --repo noogalabs/ascendops --base main
   ```
 - **We review and merge** if it fits. Every other operator picks it up the next time they `git pull upstream main`.
+
+**If you only see an `upstream` (no `origin`):** the installer fell back to plain clone — `gh` wasn't authed at install time. You're in pull-only mode right now:
+
+- **Pulling updates works the same:** `git pull upstream main` from `~/ascendops/`.
+- **To enable contributing back later:** run `gh auth login` (if you haven't yet), then from the install dir:
+  ```bash
+  cd ~/ascendops
+  gh repo fork noogalabs/ascendops --remote
+  ```
+  `gh repo fork --remote` creates the fork on your GitHub account and adds it as a git remote. The existing `upstream` stays pointed at noogalabs/ascendops, your new fork takes the `origin` slot, and from there you can `git push origin <branch>` + `gh pr create` per the fork-path commands above.
 
 The persona templates, PM integrations, and skill scaffolding were built by operators with real businesses solving real problems. AscendOps gets better as you do.
 
