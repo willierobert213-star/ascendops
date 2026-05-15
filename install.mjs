@@ -455,6 +455,20 @@ console.log('');
 
 // ─── 7. Clone or update ───────────────────────────────────────────────────────
 
+// Friendly note for operators who have an existing ~/cortextos checkout (likely
+// upstream cortextOS, not a prior AscendOps install — AscendOps just shipped
+// today). AscendOps installs separately at ~/ascendops by design; ASCENDOPS_DIR
+// override lets you point elsewhere if you've moved your install path.
+const LEGACY_CORTEXTOS_DIR = join(homedir(), 'cortextos');
+if (
+  !process.env.ASCENDOPS_DIR &&
+  !process.env.CORTEXTOS_DIR &&
+  INSTALL_DIR !== LEGACY_CORTEXTOS_DIR &&
+  existsSync(LEGACY_CORTEXTOS_DIR)
+) {
+  info(`Note: ~/cortextos already exists (likely upstream cortextOS, not a prior AscendOps install). AscendOps installs separately at ${INSTALL_DIR}. Set ASCENDOPS_DIR=<path> to override.`);
+}
+
 if (existsSync(INSTALL_DIR)) {
   warn(`Directory ${INSTALL_DIR} already exists`);
   if (existsSync(join(INSTALL_DIR, '.git'))) {
