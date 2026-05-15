@@ -94,7 +94,7 @@ The Skool release ships two reference personas:
 ls templates/agent-maintenance-director templates/agent-leasing-coordinator
 ```
 
-Both directories should list. If either is missing, your clone predates the Skool release templates — run `git pull origin main` and re-check. Do not proceed until both directories exist; `add-agent` silently falls back to a generic minimal scaffold when the named template is missing, and you'll end up with a non-persona agent.
+Both directories should list. If either is missing, your fork is behind the upstream `noogalabs/ascendops` main — run `git pull upstream main` and re-check. (Under the fork-default install, `origin` points at your personal fork and `upstream` points at the AscendOps repo, so pulling from `origin` would only refresh from your own copy and wouldn't fetch newly-added templates.) Do not proceed until both directories exist; `add-agent` silently falls back to a generic minimal scaffold when the named template is missing, and you'll end up with a non-persona agent.
 
 Create both:
 
@@ -386,7 +386,7 @@ You don't have to contribute anything. But if you ever build a vendor-management
 | `EADDRINUSE` when starting dashboard | Something else is on port 3001 | Either kill the other process or set `DASHBOARD_PORT=3002` in `secrets.env` |
 | `Module not found` on first run | `npm run build` wasn't run | Run `npm run build`, then retry |
 | Activity channel silent | `ACTIVITY_BOT_TOKEN` / `ACTIVITY_CHAT_ID` missing | Add to `orgs/<org>/activity-channel.env` (NOT `secrets.env` — runtime reads a separate file) and restart the agent |
-| `add-agent` says "Created minimal agent files" instead of "Copied template files" | Template directory not on disk | Run the Step 3 precondition `ls templates/agent-...` check; `git pull origin main` if missing |
+| `add-agent` says "Created minimal agent files" instead of "Copied template files" | Template directory not on disk (your fork is behind upstream) | Run the Step 3 precondition `ls templates/agent-...` check; `git pull upstream main` (NOT `origin` — that's your own fork under the fork-default install) to fetch new templates from the AscendOps upstream |
 | `gh repo fork` fails with auth error | `gh auth login` not completed | Run `gh auth login` (browser flow, ~2 min), then re-run the fork command |
 | `git pull upstream main` fails with "couldn't find remote" | `--remote` flag was missed on the original fork-clone | `git remote add upstream https://github.com/noogalabs/ascendops.git` to add it now |
 
